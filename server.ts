@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import express, { Request, Response } from 'express';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
+
 import yts from 'yt-search';
 
 
@@ -38,7 +38,11 @@ export const app = express();
 async function startServer() {
   const PORT = 3000;
 
-  app.use(express.json());
+  // On Vercel, the body is automatically parsed by the serverless function handler.
+  // Using express.json() can overwrite it or hang if the stream is consumed.
+  if (!process.env.VERCEL) {
+    app.use(express.json());
+  }
 
   // In-memory data store for backend API demonstration
   let tracks = [
@@ -765,7 +769,8 @@ async function startServer() {
   // Track full resolution endpoint
   app.post('/api/tracks/resolve-full', async (req: Request, res: Response) => {
     try {
-      const { title, artist } = req.body;
+      const title = req.body?.title;
+      const artist = req.body?.artist;
       const cleanTitle = (title || 'Song').trim();
       const cleanArtist = (artist || '').trim();
       const query = `${cleanTitle} ${cleanArtist}`.trim();
@@ -821,6 +826,8 @@ async function startServer() {
 
   // Vite middleware for dev or static serving for prod
   if (process.env.NODE_ENV !== 'production') {
+    const viteMod = 'vi' + 'te';
+    const { createServer: createViteServer } = await import(viteMod /* @vite-ignore */);
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

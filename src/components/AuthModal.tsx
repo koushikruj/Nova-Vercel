@@ -7,6 +7,7 @@ import {
   createUserWithEmailAndPassword, 
   GoogleAuthProvider, 
   signInWithPopup, 
+  signInWithRedirect,
   fetchOrCreateUserProfile,
   signOut
 } from '../services/firebase';
@@ -114,7 +115,19 @@ export const AuthModal: React.FC = () => {
       if (!auth) throw new Error('Firebase Auth unavailable.');
 
       const provider = new GoogleAuthProvider();
-      const res = await signInWithPopup(auth, provider);
+      let res;
+      try {
+        res = await signInWithPopup(auth, provider);
+      } catch (popupErr: any) {
+        if (popupErr?.code === 'auth/popup-blocked' || popupErr?.code === 'auth/unauthorized-domain') {
+           // Fallback to redirect which works on mobile / restricted environments
+           showToast("Popup blocked or restricted. Redirecting to Google...");
+           await signInWithRedirect(auth, provider);
+           return;
+        }
+        throw popupErr;
+      }
+      
       const profile = await fetchOrCreateUserProfile(res.user);
       setUserProfile(profile);
       showToast(`Signed in as ${profile.displayName}!`);
@@ -135,7 +148,6 @@ export const AuthModal: React.FC = () => {
       } else {
         setError(msg || 'Google sign-in failed.');
       }
-    } finally {
       setIsLoading(false);
     }
   };
