@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai";
-import express, { Request, Response } from 'express';
+import express from 'express';
+import type { Request, Response } from 'express';
 import path from 'path';
 
 import yts from 'yt-search';
@@ -35,9 +36,6 @@ async function processLyrics(text: string, language: string): Promise<string> {
 }
 
 export const app = express();
-async function startServer() {
-  const PORT = 3000;
-
   // On Vercel, the body is automatically parsed by the serverless function handler.
   // Using express.json() can overwrite it or hang if the stream is consumed.
   app.use(express.json());
@@ -478,7 +476,7 @@ async function startServer() {
   });
 
   app.post('/api/tracks', (req: Request, res: Response) => {
-    const { title, artist, album, albumArt, audioUrl, duration, genre, year } = req.body;
+    const { title, artist, album, albumArt, audioUrl, duration, genre, year } = req.body || {};
     if (!title || !artist || !audioUrl) {
       return res.status(400).json({ error: 'Title, artist, and audioUrl are required.' });
     }
@@ -509,7 +507,7 @@ async function startServer() {
   });
 
   app.post('/api/playlists', (req: Request, res: Response) => {
-    const { name, description, coverImage, trackIds } = req.body;
+    const { name, description, coverImage, trackIds } = req.body || {};
     const newPlaylist = {
       id: `playlist-${Date.now()}`,
       name: name || 'New Playlist',
@@ -822,6 +820,8 @@ async function startServer() {
     }
   });
 
+async function startServer() {
+  const PORT = 3000;
   // Vite middleware for dev or static serving for prod
   if (process.env.NODE_ENV !== 'production') {
     const viteMod = 'vi' + 'te';
