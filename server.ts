@@ -40,9 +40,7 @@ async function startServer() {
 
   // On Vercel, the body is automatically parsed by the serverless function handler.
   // Using express.json() can overwrite it or hang if the stream is consumed.
-  if (!process.env.VERCEL) {
-    app.use(express.json());
-  }
+  app.use(express.json());
 
   // In-memory data store for backend API demonstration
   let tracks = [
@@ -116,7 +114,7 @@ async function startServer() {
   // Spotify Playlist / Track / Album Import Endpoint
   app.post('/api/spotify/playlist', async (req: Request, res: Response) => {
     try {
-      const { spotifyUrl } = req.body;
+      const spotifyUrl = req.body?.spotifyUrl;
       if (!spotifyUrl || typeof spotifyUrl !== 'string') {
         return res.status(400).json({ error: 'Please provide a valid Spotify URL or ID.' });
       }

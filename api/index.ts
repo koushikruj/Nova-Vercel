@@ -1,3 +1,10 @@
 // @ts-ignore
-import { app } from '../server.js';
+import { app } from '../server.ts';
+
+export const config = {
+  api: {
+    bodyParser: false,
+  },
+};
+
 export default app;
